@@ -1,0 +1,130 @@
+syntax = "proto3";
+package kizuna.meridian.timeline.v1;
+option java_package = "dev.kizuna.meridian.timeline.protocol.pb";
+option java_outer_classname = "TimelineMessages";
+
+// 一个世界一份。时刻都是刻：世界刻 = 主世界累计 tick，在线刻 = 那名玩家的在线 tick，都不受睡觉影响。
+// 种类编号不认识的事迹和日程原样保留，卸掉内容附属不丢档。
+message Ledger {
+  int32 schema = 1;
+  // 下一条日程的编号，从 1 起；0 表示「没有」。
+  int64 next_plan = 2;
+  // 键是记事的仓给的编号，同一件只记一次。
+  map<string, Deed> deeds = 3;
+  map<string, Person> people = 4;
+  map<int64, Plan> plans = 5;
+  repeated Condition conditions = 6;
+  repeated Tally tallies = 7;
+  // 已经发生的，旧的在前。
+  repeated Happening happenings = 8;
+  // 玩家 UUID 到上一拨带敌意的来人登场的在线刻。
+  map<string, int64> last_hostile = 9;
+  // 已经老化到哪一个世界日。
+  int64 aged_day = 10;
+  // 调试跳日：世界刻加上这个偏移，只由调试指令和测试改。
+  int64 debug_offset = 11;
+  // 玩家 UUID 到最后见到他时的在线刻：人下线以后才报来的收场照它排日子。
+  map<string, int64> last_online = 12;
+  // 各仓只做一回的事（例如抄旧档）做过没有，永远留着。
+  repeated string done_once = 13;
+}
+
+message Place {
+  // 维度 ID；空串表示没有地点（旧档抄来的老账）。
+  string dimension = 1;
+  sint32 x = 2;
+  sint32 y = 3;
+  sint32 z = 4;
+  // 最近的聚落编号，没有聚落为空。
+  string settlement = 5;
+}
+
+// 一笔事迹。
+message Deed {
+  string type = 1;
+  // 谁做的：玩家 UUID 或人物键。
+  string actor = 2;
+  // 对谁：小传编号或人物键，没有对象为空。
+  string target = 3;
+  Place place = 4;
+  // 世界刻。
+  int64 at = 5;
+  repeated string witnesses = 6;
+  map<string, string> details = 7;
+  // 由另一件事引出来的，比那件多一层。
+  int32 depth = 8;
+  // 外人知不知道，和从哪一世界刻起知道。
+  bool known = 9;
+  int64 known_at = 10;
+  // 已经了结（赔过、谈妥）。
+  bool settled = 11;
+  // 记事那一刻的写入次序，读档以后照它排。
+  int64 order = 12;
+  // 记事当时的大类和轻重：登记以后没了，也还能老化。
+  string kind = 13;
+  bool heavy = 14;
+}
+
+// 要再出现的人。
+message Person {
+  string name = 1;
+  string skin = 2;
+  // 哪类人、身手档位，含义归登记的仓。
+  string sort = 3;
+  string grade = 4;
+  string home = 5;
+  enum State {
+    ALIVE = 0;
+    DEAD = 1;
+    GONE = 2;
+  }
+  State state = 6;
+}
+
+// 一件后面要发生的事。
+message Plan {
+  string event = 1;
+  // 冲着哪名玩家；冲地方的事为空。
+  string actor = 2;
+  string person = 3;
+  // 来的是本人还是他的亲友。
+  bool kin = 4;
+  Place place = 5;
+  // 引出它的那笔事迹。
+  string cause = 6;
+  // 冲人的按在线刻，冲地方的按世界刻。
+  int64 due = 7;
+  int64 expires = 8;
+  int32 depth = 9;
+  int32 weight = 10;
+  // 已经交给场面，等它报收场。
+  bool staged = 11;
+}
+
+// 一处地方眼下的样子。
+message Condition {
+  string key = 1;
+  Place place = 2;
+  int64 from = 3;
+  int64 until = 4;
+  // 管多大一圈，格。
+  int32 radius = 5;
+}
+
+// 老化以后只剩的计数。
+message Tally {
+  string actor = 1;
+  string settlement = 2;
+  string kind = 3;
+  int32 count = 4;
+}
+
+message Happening {
+  string event = 1;
+  string actor = 2;
+  string person = 3;
+  Place place = 4;
+  int64 at = 5;
+  // 玩家没赶上。
+  bool missed = 6;
+}

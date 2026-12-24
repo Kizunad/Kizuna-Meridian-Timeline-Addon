@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_timeline",
+  "version": "${version}",
+  "name": "Kizuna's Meridian Timeline",
+  "icon": "assets/meridian_timeline/icon.png",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Timeline-Addon",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Timeline-Addon",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Timeline-Addon/issues"
+  },
+  "description": "What players do to others is written down once, and changes what is going to happen later.\n玩家对别人做过的事记进一本账，改掉后面要发生的事。",
+  "authors": [
+    "Kizunad"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.kizuna.meridian.timeline.fabric.TimelineFabric"
+    ]
+  },
+  "depends": {
+    "java": ">=25",
+    "minecraft": "26.2",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "meridian_framework": "*"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "commands.meridian_timeline.plans": "Upcoming events: %s",
+  "commands.meridian_timeline.plans.line": "#%s %s, for %s, due at %s, caused by %s",
+  "commands.meridian_timeline.deeds": "Deeds of %s: %s",
+  "commands.meridian_timeline.deeds.line": "%s, towards %s, day %s",
+  "commands.meridian_timeline.advance": "Timeline advanced to day %s"
+}

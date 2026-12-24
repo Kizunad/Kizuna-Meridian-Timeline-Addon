@@ -1,0 +1,7 @@
+{
+  "commands.meridian_timeline.plans": "排着的事：%s 件",
+  "commands.meridian_timeline.plans.line": "#%s %s，冲着 %s，到点 %s，起因 %s",
+  "commands.meridian_timeline.deeds": "%s 做过的事：%s 笔",
+  "commands.meridian_timeline.deeds.line": "%s，对 %s，第 %s 日",
+  "commands.meridian_timeline.advance": "时间线拨到第 %s 日"
+}

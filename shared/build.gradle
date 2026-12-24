@@ -1,0 +1,11 @@
+plugins { id 'com.google.protobuf' }
+
+description = '时间线的世界账本协议：事迹、小传、日程、各地现状。'
+
+dependencies {
+    api libs.protobuf.java
+}
+
+protobuf {
+    protoc { artifact = "com.google.protobuf:protoc:${libs.versions.protobuf.java.get()}" }
+}

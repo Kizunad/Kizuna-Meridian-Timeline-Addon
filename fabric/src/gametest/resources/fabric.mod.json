@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_timeline_test",
+  "version": "1.0.0",
+  "name": "时间线 GameTest",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.kizuna.meridian.timeline.fabric.TimelineTestScenes"],
+    "fabric-gametest": ["dev.kizuna.meridian.timeline.fabric.TimelineGameTest"]
+  },
+  "depends": {
+    "meridian_timeline": "*"
+  }
+}

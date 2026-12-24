@@ -1,0 +1,8 @@
+{
+  "scope": "person",
+  "scene": "meridian_timeline_test:thanks",
+  "tone": "kind",
+  "starts": [{ "deed": "meridian_timeline_test:helped", "after": [2, 2], "cast": "target" }],
+  "changed_by": [{ "deed": "meridian_timeline_test:slain", "same": "target", "do": "cancel" }],
+  "lasts": 5
+}

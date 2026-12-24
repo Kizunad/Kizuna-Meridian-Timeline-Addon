@@ -1,0 +1,8 @@
+{
+  "scope": "place",
+  "sets": "meridian_timeline_test:quiet",
+  "radius": 64,
+  "tone": "plain",
+  "starts": [{ "deed": "meridian_timeline_test:slain", "after": [3, 3] }],
+  "lasts": 10
+}

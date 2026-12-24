@@ -1,0 +1,17 @@
+description = '时间线的纯规则：登记的解析与校验、记事迹、改日程、到点、老化，不碰 Minecraft。'
+
+dependencies {
+    api project(':shared')
+    // 配置读写归 Framework，gson 由 Minecraft 带；都不嵌进本仓的 JAR。
+    compileOnly('local.meridian:server') { transitive = false }
+    compileOnly libs.tomlj
+    compileOnly libs.gson
+    testImplementation('local.meridian:server') { transitive = false }
+    testImplementation libs.tomlj
+    testImplementation libs.gson
+    testImplementation libs.junit4
+}
+
+test {
+    useJUnit()
+}
