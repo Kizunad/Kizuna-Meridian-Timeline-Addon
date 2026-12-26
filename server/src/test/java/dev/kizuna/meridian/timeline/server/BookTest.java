@@ -104,6 +104,7 @@ public class BookTest {
         deeds.put("slain", json("{'kind':'kill','weight':3,'covert':true,'tell':'t'}"));
         deeds.put("robbed", json("{'kind':'steal','weight':1,'covert':true,'tell':'t'}"));
         deeds.put("rumble", json("{'kind':'hurt','weight':1}"));
+        deeds.put("found", json("{'kind':'find','weight':3,'tell':'t','spreads':[2,4],'within':500}"));
         deeds.put("paid", json("{'kind':'amends','weight':1}"));
         var events = new HashMap<String, JsonElement>();
         events.put("return", json("{'scope':'person','scene':'road','tone':'hostile','lasts':10,'hint':'h',"
@@ -266,6 +267,36 @@ public class BookTest {
         did("death", "slain", "y");
         book.settle("death");
         assertTrue(book.talk(clock.world, 10).isEmpty());
+    }
+
+    @Test
+    public void aFindIsTalkedAboutNearbySomeDaysLater() {
+        did("a", "found", "");
+        Place near = PASS.toBuilder().setX(PASS.getX() + 500).build();
+        clock.pass(2 * Clock.DAY - 1);
+        assertTrue("没到两日就有人说起", book.talkAt(near, clock.world, 10).isEmpty());
+        clock.pass(2 * Clock.DAY + 1);
+        assertEquals(1, book.talkAt(near, clock.world, 10).size());
+        assertTrue("圈外也说起", book.talkAt(near.toBuilder().setX(near.getX() + 1).build(), clock.world, 10)
+                .isEmpty());
+        assertEquals("不问在哪儿的照样查得到", 1, book.talk(clock.world, 10).size());
+        clock.pass(10 * Clock.DAY);
+        assertTrue("过了十日还在说", book.talkAt(near, clock.world, 10).isEmpty());
+    }
+
+    @Test
+    public void anOldFindIsNeverTalkedAbout() {
+        book.remember(Report.of("a", "found", JIA, "", PASS), clock);
+        for (int day = 0; day <= 5; day++) {
+            assertTrue("老账又被人说起", book.talk(clock.world, 10).isEmpty());
+            clock.pass(Clock.DAY);
+        }
+    }
+
+    @Test
+    public void talkWithoutACircleIsHeardEverywhere() {
+        did("a", "spared", BOSS);
+        assertEquals(1, book.talkAt(FAR, clock.world, 10).size());
     }
 
     @Test

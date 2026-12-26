@@ -1,0 +1,1 @@
+{ "kind": "find", "weight": 3, "tell": "timeline.meridian_timeline.find_emerged", "spreads": [2, 4], "within": 1024 }

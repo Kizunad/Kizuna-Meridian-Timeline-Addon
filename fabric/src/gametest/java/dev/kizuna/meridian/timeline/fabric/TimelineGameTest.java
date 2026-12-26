@@ -1,16 +1,21 @@
 package dev.kizuna.meridian.timeline.fabric;
 
+import dev.kizuna.meridian.timeline.protocol.pb.TimelineMessages.Deed;
 import dev.kizuna.meridian.timeline.protocol.pb.TimelineMessages.Place;
 import dev.kizuna.meridian.timeline.server.Book;
 import dev.kizuna.meridian.timeline.server.Clock;
 import dev.kizuna.meridian.timeline.server.Report;
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -72,6 +77,55 @@ public final class TimelineGameTest {
             context.assertTrue(!Timeline.is(server, QUIET, here), "过了十日还清静");
             context.succeed();
         });
+    }
+
+    /** 出世只记一次；过几天附近的人说起，远处的不说；易主另记一笔，写着从谁手里来的。 */
+    @GameTest(maxTicks = TIMEOUT, environment = ADVANCE)
+    public void aFindIsRecordedOnceAndTalkedAboutNearby(GameTestHelper context) {
+        MinecraftServer server = context.getLevel().getServer();
+        ServerPlayer finder = context.makeMockServerPlayerInLevel();
+        ServerPlayer next = context.makeMockServerPlayerInLevel();
+        BlockPos where = context.absolutePos(BlockPos.ZERO);
+        // 每回换个编号，留着的旧世界里也不会撞。
+        Identifier relic = Identifier.parse("meridian_timeline_test:relic_" + UUID.randomUUID());
+        context.assertTrue(Finds.emerged(finder, relic, where, ""), "出世没记上");
+        context.assertTrue(!Finds.emerged(next, relic, where, ""), "同一件出世了两回");
+        context.assertTrue(Finds.passed(next, relic, where, finder.getStringUUID()), "易主没记上");
+        var passed = Timeline.deedsOf(server, next.getUUID());
+        context.assertTrue(passed.size() == 1 && passed.getFirst().getTarget().equals(finder.getStringUUID())
+                && passed.getFirst().getDetailsOrThrow(Finds.ITEM).equals(relic.toString()), "易主记成 " + passed);
+        context.assertTrue(told(context, relic, where).isEmpty(), "当天就有人说起");
+        Timeline.book(server).advance(4 * Clock.DAY);
+        var lines = told(context, relic, where);
+        context.assertTrue(lines.equals(List.of(Finds.PASSED_KEY, Finds.EMERGED_KEY)), "附近说的是 " + lines);
+        context.assertTrue(told(context, relic, where.offset(1025, 0, 0)).isEmpty(), "圈外也说起");
+        context.succeed();
+    }
+
+    /** 十四把神兵出世、易主各有自己的一句。 */
+    @GameTest
+    public void everyDivineArmHasItsOwnLines(GameTestHelper context) {
+        for (String arm : List.of("falling_star", "baleful_star", "flowing_ember_yi", "spring_mirror", "cloud_prop",
+                "living_bough", "prairie_fire", "tide_bone", "cold_halberd", "heat_halberd", "frost_letter",
+                "waking_thunder", "spine_whip", "swaying_light")) {
+            var deed = Deed.newBuilder().putDetails(Finds.ITEM, "meridian_forge:" + arm).build();
+            for (String tell : List.of(Finds.EMERGED_KEY, Finds.PASSED_KEY)) {
+                context.assertTrue(key(Finds.saying(tell, deed)).equals(tell + ".meridian_forge." + arm),
+                        arm + " 没有自己的一句：" + tell);
+            }
+        }
+        context.succeed();
+    }
+
+    /** 这一处的人说起这件东西的话。 */
+    private static List<String> told(GameTestHelper context, Identifier item, BlockPos where) {
+        return Timeline.talkAt(context.getLevel(), where, Integer.MAX_VALUE).stream()
+                .filter(deed -> deed.getDetailsOrDefault(Finds.ITEM, "").equals(item.toString()))
+                .map(deed -> key(Timeline.saying(context.getLevel().getServer(), deed).orElseThrow())).toList();
+    }
+
+    private static String key(Component line) {
+        return ((TranslatableContents) line.getContents()).getKey();
     }
 
     @GameTest(maxTicks = TIMEOUT)

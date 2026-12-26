@@ -48,6 +48,8 @@ public class CatalogTest {
         refused("wieght", "{'kind':'spare','weight':1,'wieght':1}", good);
         refused("kind", "{'kind':'sparing','weight':1}", good);
         refused("weight", "{'kind':'spare','weight':4}", good);
+        refused("spreads", "{'kind':'find','weight':1,'spreads':[1,2]}", good);
+        refused("within", "{'kind':'find','weight':1,'tell':'t','within':0}", good);
         refused("场面", DEED, "{'scope':'person','scene':'other'," + TAIL);
         refused("scene", DEED, "{'scope':'person'," + TAIL);
         refused("sets", DEED, "{'scope':'person','scene':'scene','sets':'x'," + TAIL);

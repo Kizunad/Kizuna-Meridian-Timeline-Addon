@@ -25,6 +25,7 @@ import java.util.SplittableRandom;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * 一个世界的账本：记一笔事迹，当场按登记引出后面的事、改动已经排着的事；到点交给场面。
@@ -109,8 +110,8 @@ public final class Book {
         if (!settings.enabled() || deeds.contains(report.key())) {
             return false;
         }
-        // 已经过了人们还会提的日子。
-        long stale = clock.world() - settings.keeping().talkDays() * Clock.DAY - 1;
+        // 已经过了人们还会提的日子；说起得晚的那几种要再往前推。
+        long stale = clock.world() - (settings.keeping().talkDays() + type.spreads().most()) * Clock.DAY - 1;
         deeds.add(report.key(), Deed.newBuilder().setType(type.id()).setActor(report.actor())
                 .setTarget(report.target()).setPlace(report.place()).setAt(clock.world()).setKnown(true)
                 .setKnownAt(stale), type, agenda::causedBy);
@@ -533,20 +534,45 @@ public final class Book {
                 || !place.getSettlement().isEmpty() && Places.same(one.getPlace(), place)));
     }
 
-    /** 人们眼下还在说的事，新的在前。 */
+    /** 人们眼下还在说的事，不论在哪儿，新的在前。 */
     public List<Deed> talk(long world, int limit) {
-        long oldest = world - settings.keeping().talkDays() * Clock.DAY;
-        return deeds.newestFirst().filter(deed -> deed.getKnown() && deed.getKnownAt() >= oldest)
-                .filter(this::stillTold).limit(limit).toList();
+        return told(world).limit(limit).toList();
     }
 
-    private boolean stillTold(Deed deed) {
+    /** 这一处的人眼下还在说的事，新的在前；登记里写了 within 的只在出事的地方附近说。 */
+    public List<Deed> talkAt(Place here, long world, int limit) {
+        return told(world).filter(deed -> {
+            int within = catalog.deed(deed.getType()).orElseThrow().within();
+            return within == 0 || Places.within(deed.getPlace(), here, within);
+        }).limit(limit).toList();
+    }
+
+    private Stream<Deed> told(long world) {
+        return deeds.newestFirst().filter(deed -> deed.getKnown() && stillTold(deed, world));
+    }
+
+    private boolean stillTold(Deed deed, long world) {
         DeedType type = catalog.deed(deed.getType()).orElse(null);
         if (type == null || type.tell().isEmpty()) {
             return false;
         }
+        long from = deed.getKnownAt() + spread(deed, type.spreads());
+        if (world < from || world > from + settings.keeping().talkDays() * Clock.DAY) {
+            return false;
+        }
         boolean forgiven = type.kind() != DeedType.Kind.KILL || settings.choices().amendsEraseKills();
         return !deed.getSettled() || !forgiven;
+    }
+
+    /** 传到人嘴里要多久：只看种子和这一笔的次序，每次问都一样。 */
+    private long spread(Deed deed, Fields.Days days) {
+        return new SplittableRandom(seed ^ deed.getOrder())
+                .nextLong(days.least() * Clock.DAY, days.most() * Clock.DAY + 1);
+    }
+
+    /** 这件事别人说起时用的语言键；没人说起为空。 */
+    public String tell(Deed deed) {
+        return catalog.deed(deed.getType()).map(DeedType::tell).orElse("");
     }
 
     /** 快要冲着他来的事，早的在前；只列登记了「旁人怎么提起」的。 */

@@ -15,10 +15,12 @@
 
 | 栏 | 意思 |
 |---|---|
-| `kind` | 大类：`kill` 杀、`hurt` 伤、`save` 救、`spare` 饶、`trade` 买卖、`contest` 比武、`kept` 守约、`broken` 失约、`steal` 偷抢、`neglect` 没管、`amends` 了结 |
+| `kind` | 大类：`kill` 杀、`hurt` 伤、`save` 救、`spare` 饶、`trade` 买卖、`contest` 比武、`kept` 守约、`broken` 失约、`steal` 偷抢、`neglect` 没管、`amends` 了结、`find` 寻得（世上只有一件的东西出世、易主） |
 | `weight` | 1 到 3。3 是重的，细目一直留着 |
 | `covert` | 要不要看有没有人看见；不写就是当场人人知道 |
 | `tell` | 别人说起它时用的语言键；不写就没人说起 |
+| `spreads` | 外人知道以后隔几日才有人说起，写 `[最少, 最多]`；不写就是当天 |
+| `within` | 离出事的地方多少格以内的人才说起；不写就是到处都说 |
 
 ## 登记一件后面的事
 
@@ -66,8 +68,26 @@
 | `meet`、`died` | 给要再出现的人建小传；他死了，归他本人来的事都取消 |
 | `finish`、`handBack` | 接下的那件演完了（可以带上收场那笔事迹）、没演成过会儿再来 |
 | `is(…, 样子, 地方)` | 这处眼下是不是这个样子 |
-| `talk`、`coming` | 人们眼下在说的事；快要冲着他来的事 |
+| `talk`、`talkAt` | 人们眼下在说的事；`talkAt` 只要这一处的人会说的 |
+| `saying(…, 事迹)` | 说起这件事的那句话，给说话的人直接念 |
+| `coming` | 快要冲着他来的事 |
 | `deedsOf`、`happenedTo` | 他做过的、冲着他来过的，给江湖纪事用 |
+
+## 寻得：神兵出世和易主
+
+世上只有一件的东西不用自己登记事迹，用 `Finds` 的两个入口：
+
+```java
+// 头一回被人拿到。from 是从谁手里：人物键或玩家 UUID；遗迹里取的写 ""。
+Finds.emerged(player, Identifier.fromNamespaceAndPath("meridian_forge", "falling_star"), pos, "meridian_story:fei_tingchao");
+// 到了另一名玩家手里，买的、捡的、夺的都算。from 是前一位主人的 UUID。
+Finds.passed(player, item, pos, previousOwner.toString());
+```
+
+- 谁、哪件、在哪、从谁手里都进事迹账。眼下在谁手里由管那件东西的仓记，时间线只记发生过的事。
+- 出世同一件只记一次，再报返回 `false`。易主每报一回记一笔，只在主人真换了的时候报。
+- 出世隔 2 到 4 日、易主隔 1 到 3 日，1024 格以内的人会说起，说 10 日。不提拿到的人是谁。
+- 每件东西有自己的两句，键是 `timeline.meridian_timeline.find_emerged.<仓>.<物品>` 和 `find_passed.<仓>.<物品>`，中英文都要写；没写的用通用的一句，填上物品名。十四把神兵都写了。
 
 ## 几道闸
 

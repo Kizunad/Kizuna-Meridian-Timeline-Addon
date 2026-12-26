@@ -13,11 +13,13 @@ import dev.kizuna.meridian.timeline.server.Stage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -136,9 +138,21 @@ public final class Timeline {
         return book(server).is(condition, place, clock(server).world());
     }
 
-    /** 人们眼下还在说的事，新的在前。 */
+    /** 人们眼下还在说的事，不论在哪儿，新的在前。 */
     public static List<Deed> talk(MinecraftServer server, int limit) {
         return book(server).talk(clock(server).world(), limit);
+    }
+
+    /** 这一处的人眼下还在说的事，新的在前。 */
+    public static List<Deed> talkAt(ServerLevel level, BlockPos where, int limit) {
+        MinecraftServer server = level.getServer();
+        return book(server).talkAt(place(level, where, ""), clock(server).world(), limit);
+    }
+
+    /** 说起这件事的那句话；没人说起为空。寻得的事每件东西有自己的一句，见 {@link Finds}。 */
+    public static Optional<Component> saying(MinecraftServer server, Deed deed) {
+        String tell = book(server).tell(deed);
+        return tell.isEmpty() ? Optional.empty() : Optional.of(Finds.saying(tell, deed));
     }
 
     /** 这么多日之内快要冲着他来的事，早的在前。 */
