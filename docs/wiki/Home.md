@@ -15,7 +15,7 @@
 
 | 栏 | 意思 |
 |---|---|
-| `kind` | 大类：`kill` 杀、`hurt` 伤、`save` 救、`spare` 饶、`trade` 买卖、`contest` 比武、`kept` 守约、`broken` 失约、`steal` 偷抢、`neglect` 没管、`amends` 了结、`find` 寻得（世上只有一件的东西出世、易主） |
+| `kind` | 大类：`kill` 杀、`hurt` 伤、`save` 救、`spare` 饶、`trade` 买卖、`contest` 比武、`kept` 守约、`broken` 失约、`steal` 偷抢、`neglect` 没管、`amends` 了结、`find` 寻得（世上只有一件的东西出世、易主）、`hunt` 猎获（打到少见的野兽，不算杀人）、`craft` 做成（炼出、打出难得的东西） |
 | `weight` | 1 到 3。3 是重的，细目一直留着 |
 | `covert` | 要不要看有没有人看见；不写就是当场人人知道 |
 | `tell` | 别人说起它时用的语言键；不写就没人说起 |

@@ -42,6 +42,13 @@ public class CatalogTest {
     }
 
     @Test
+    public void huntingAndMakingAreTheirOwnKinds() {
+        String quiet = "{'scope':'person','scene':'scene'," + TAIL;
+        assertEquals(DeedType.Kind.HUNT, read("{'kind':'hunt','weight':2}", quiet).deed("d").orElseThrow().kind());
+        assertEquals(DeedType.Kind.CRAFT, read("{'kind':'craft','weight':1}", quiet).deed("d").orElseThrow().kind());
+    }
+
+    @Test
     public void mistakesNameTheField() {
         String good = "{'scope':'person','scene':'scene'," + TAIL;
         refused("weight", "{'kind':'spare'}", good);

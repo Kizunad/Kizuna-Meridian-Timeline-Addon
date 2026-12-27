@@ -24,7 +24,11 @@ public record DeedType(String id, Kind kind, int weight, boolean covert, String 
     public enum Kind {
         KILL, HURT, SAVE, SPARE, TRADE, CONTEST, KEPT, BROKEN, STEAL, NEGLECT, AMENDS,
         /** 寻得：世上只有一件的东西出世、易主。 */
-        FIND
+        FIND,
+        /** 猎获：打到了少见的野兽。和 KILL 分开，免得猎虎算进杀人的账。 */
+        HUNT,
+        /** 做成：炼出、打出了难得的东西。 */
+        CRAFT
     }
 
     static DeedType parse(String id, JsonElement json) {
